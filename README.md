@@ -6,23 +6,6 @@ A free, open-source screen recorder for Windows 11. Record your whole screen wit
 system sound (and your microphone, if you like) in H.264, HEVC or AV1, from a clean
 card-style app with light and dark themes and frosted-glass looks.
 
-<p align="center"><img src="docs/images/capturex-lite.png" alt="CaptureX Lite in the dark theme" width="46%"></p>
-
-## Features
-
-- **Whole-screen recording** using `Windows.Graphics.Capture`, the same Windows API
-  behind Xbox Game Bar.
-- **System sound only**, or **system sound + a microphone**, mixed into one track.
-- **H.264 (MP4)**, **HEVC (MKV)** or **AV1 (MKV)** video, with AAC audio. AV1 uses
-  your NVIDIA GPU's encoder when it has one.
-- A small **floating pause/stop widget** that you can drag anywhere. Windows keeps it
-  **out of the recording** (`WDA_EXCLUDEFROMCAPTURE`), so it never shows up in your video.
-- **Window looks**: Frosted glass (Windows acrylic), Fade (with a transparency slider
-  that stops before text gets hard to read) or Solid. The main window hides while you
-  record, so the glass never appears in a recording. Press **Ctrl+Shift+0** to make
-  it solid at once, or start it with `CaptureX.exe --solid`.
-- **Light and dark** themes, and you choose where to save once you stop.
-
 ## Download
 
 Get the installer, `CaptureX_Lite_Setup.exe`, from the
@@ -34,6 +17,20 @@ The installer isn't code-signed, so Windows may show "Windows protected your PC"
 
 Requirements: Windows 11 (Windows 10 version 2004 or later works, with plain blur in
 place of acrylic), x64.
+
+## Features
+
+- **Whole-screen recording** for meetings, calls, training and walkthroughs.
+- **System sound only**, or **system sound + a microphone**, mixed into one track.
+- **H.264 (MP4)**, **HEVC (MKV)** or **AV1 (MKV)** video, with AAC audio. AV1 uses
+  your NVIDIA GPU's encoder when it has one.
+- A small **floating pause/stop widget** that you can drag anywhere. It never shows up in
+  your video.
+- **Window looks**: Frosted glass (Windows acrylic), Fade (with a transparency slider
+  that stops before text gets hard to read) or Solid. The main window hides while you
+  record, so the glass never appears in a recording. Press **Ctrl+Shift+0** to make
+  it solid at once, or start it with `CaptureX.exe --solid`.
+- **Light and dark** themes, and you choose where to save once you stop.
 
 ## CaptureX Pro
 
@@ -51,37 +48,6 @@ subscription). Every purchase helps keep Lite free.
 | Record one window, even behind other windows | No | Yes |
 | Audio only, in lossless FLAC or compact Opus | No | Yes |
 
-## Build it yourself
-
-On Windows, with an internet connection:
-
-1. Install the [**.NET 8 SDK**](https://dotnet.microsoft.com/download/dotnet/8.0)
-   (x64; the SDK, not just the Runtime).
-2. On this page, choose **Code > Download ZIP** and unzip it.
-3. Double-click **`Build_CaptureX.bat`**.
-
-The first build downloads the two other things it needs:
-
-- **ffmpeg** (about 265 MB), into `installer\ffmpeg\`. To use your own build instead, run
-  `.\build.ps1 -FfmpegDir "C:\path\to\ffmpeg\bin"`.
-- **Inno Setup**, which makes the installer. If you have version 6 or later on any drive,
-  that one is used. Otherwise a private copy goes into `tools\inno-setup\`.
-
-The installer lands in `dist\CaptureX_Lite_Setup.exe`. Add `-SkipInstaller` to stop
-after `dotnet publish`; the app is then in
-`src\CaptureX\bin\Release\net8.0-windows10.0.26100.0\win-x64\publish\`.
-
-## How it works
-
-| Job | How |
-|---|---|
-| Screen capture | `Windows.Graphics.Capture` + Direct3D 11 readback (SharpDX) |
-| System sound | WASAPI loopback (NAudio) |
-| Microphone | WASAPI capture (NAudio), mixed with the loopback |
-| Encoding and muxing | `ffmpeg.exe`, fed raw frames and PCM over two named pipes |
-| Widget kept out of the video | `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` |
-| Glass looks | Acrylic blur through the window compositor, layered-window fade |
-
 ## Known limits
 
 - DRM-protected video (some streaming apps) records as black. Windows does this on
@@ -89,22 +55,11 @@ after `dotnet publish`; the app is then in
 - Software AV1 is heavy on the CPU above 1080p.
 - x64 only.
 
-## Project layout
+## Build it yourself
 
-```
-src/CaptureX/
-  App.xaml(.cs)                       Start-up, splash, crash logging
-  MainWindow.xaml(.cs)                Options, glass looks, Start/Stop, save dialog
-  Models/RecordingOptions.cs          Choices and the gate on the Start button
-  Capture/GraphicsCaptureService.cs   Screen capture
-  Audio/AudioCaptureService.cs        Loopback + mic capture and mixing
-  Encoding/FfmpegEncoder.cs           Pipes video and audio into ffmpeg
-  Helpers/RecordingSession.cs         Runs capture, audio and encoder together
-  Helpers/GlassManager.cs             Frosted / Fade / Solid window looks
-  Licensing/StoreConfig.cs            Link to CaptureX Pro
-  Widget/FloatingWidgetWindow.xaml    Floating pause/stop widget
-installer/CaptureX.iss                Inno Setup script
-```
+Install the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), download this repository and
+double-click `Build_CaptureX.bat`. The details, and how the app works inside, are in
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Licence
 
