@@ -6,6 +6,8 @@ A free, open-source screen recorder for Windows 11. Record your whole screen wit
 system sound (and your microphone, if you like) in H.264, HEVC or AV1, from a clean
 card-style app with light and dark themes and frosted-glass looks.
 
+<p align="center"><img src="docs/images/capturex-lite.png" alt="CaptureX Lite in the dark theme with Frosted glass" width="46%"></p>
+
 ## Download
 
 Get the installer, `CaptureX_Lite_Setup.exe`, from the
