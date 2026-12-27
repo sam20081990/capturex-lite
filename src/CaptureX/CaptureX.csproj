@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>CaptureX</RootNamespace>
+    <AssemblyName>CaptureX</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>false</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ApplicationIcon>..\..\assets\AppIcon_Lite.ico</ApplicationIcon>
+    <Title>CaptureX</Title>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <!-- .NET 5+ disables classic [ComImport] COM interop by default once a project
+         uses WinRT projections (it assumes ComWrappers-based interop instead). We
+         need classic interop for the IGraphicsCaptureItemInterop trick in
+         GraphicsCaptureService.cs (there's no WinRT projection for that undocumented
+         interface), so it must be explicitly re-enabled here. Without this, casting
+         to IGraphicsCaptureItemInterop throws InvalidCastException at call time. -->
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>1.2.0</Version>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <FileVersion>1.2.0.0</FileVersion>
+    <InformationalVersion>1.2.0</InformationalVersion>
+    <Company>Soumyadip Mitra</Company>
+    <Copyright>Copyright (c) 2026 Soumyadip Mitra</Copyright>
+    <Product>CaptureX Lite</Product>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Mic + system loopback audio capture and mixing -->
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <!-- NOTE: net8.0-windows<version> already includes the WinRT projections
+         (Windows.Graphics.Capture, Windows.Foundation, etc.). Do NOT add
+         Microsoft.Windows.CsWinRT, which makes the build need an installed Windows SDK,
+         or Microsoft.Windows.SDK.Contracts, which conflicts with these projections. -->
+    <!-- D3D11 interop glue between Windows.Graphics.Capture and a readable CPU frame -->
+    <PackageReference Include="SharpDX.Direct3D11" Version="4.2.0" />
+    <PackageReference Include="SharpDX.DXGI" Version="4.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\AppIcon.ico" />
+    <Resource Include="..\..\assets\AppIcon_Lite.ico" />
+    <Resource Include="Assets\AppIcon.png" />
+    <Resource Include="Assets\AppIcon_Lite.png" />
+  </ItemGroup>
+
+</Project>

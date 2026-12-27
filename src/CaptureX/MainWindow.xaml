@@ -1,0 +1,191 @@
+<Window x:Class="CaptureX.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="CaptureX" Height="620" Width="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BackgroundBrush}"
+        Activated="MainWindow_Activated"
+        StateChanged="MainWindow_StateChanged">
+    <!-- The root grid paints the window colour. In Frosted glass mode GlassManager makes
+         this brush translucent (the slider sets how much), so Windows' blur shows through. -->
+    <Grid x:Name="RootGrid" Background="{DynamicResource BackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="0,0,0,1" Padding="24,16">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <Ellipse Width="10" Height="10" Fill="{DynamicResource AccentGradientBrush}" Margin="0,0,10,0" />
+                    <TextBlock Text="CAPTUREX" FontSize="16" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                    <Border Margin="10,0,0,0" Padding="8,3" CornerRadius="7"
+                            Background="{DynamicResource AccentMagentaBrush}" VerticalAlignment="Center">
+                        <TextBlock x:Name="EditionBadge" Text="LITE" FontSize="9" FontWeight="Black"
+                                   Foreground="White" />
+                    </Border>
+                    <TextBlock x:Name="VersionLabel" Text="v1.2.0 • LITE" FontSize="9" Margin="8,0,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                    <!-- Lite only: opens the Pro page. -->
+                    <Button x:Name="GetProButton" Style="{StaticResource GetProButtonStyle}" Margin="0,0,12,0"
+                            Click="GetPro_Click" Visibility="Collapsed" ToolTip="See what CaptureX Pro adds">
+                        <TextBlock Text="Get Pro" FontSize="11" FontWeight="Bold" Foreground="White" />
+                    </Button>
+                    <!-- Window look: frosted glass / fade / solid, plus the transparency slider. -->
+                    <ToggleButton x:Name="LookButton" Style="{StaticResource HeaderIconToggleStyle}" Margin="0,0,12,0"
+                                  ToolTip="Window look (Ctrl+Shift+0 makes it solid)">
+                        <TextBlock Text="&#xE790;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </ToggleButton>
+                    <Popup x:Name="LookPopup" PlacementTarget="{Binding ElementName=LookButton}" Placement="Bottom"
+                           HorizontalOffset="-200" VerticalOffset="6" StaysOpen="False" AllowsTransparency="True"
+                           PopupAnimation="Fade"
+                           IsOpen="{Binding IsChecked, ElementName=LookButton, Mode=TwoWay}">
+                        <Border Width="250" Padding="16" CornerRadius="12"
+                                Background="{DynamicResource SurfaceRaisedBrush}"
+                                BorderBrush="{DynamicResource AccentCyanBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="Window look" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
+                                <RadioButton x:Name="LookFrosted" GroupName="Look" Content="Frosted glass"
+                                             Style="{StaticResource LookOptionStyle}" Checked="Look_Changed" />
+                                <RadioButton x:Name="LookFade" GroupName="Look" Content="Fade window"
+                                             Style="{StaticResource LookOptionStyle}" Checked="Look_Changed" />
+                                <RadioButton x:Name="LookSolid" GroupName="Look" Content="Solid"
+                                             Style="{StaticResource LookOptionStyle}" Checked="Look_Changed" />
+                                <TextBlock x:Name="LookSliderLabel" Text="Transparency" Margin="0,12,0,4" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Slider x:Name="LookSlider" Minimum="0" Maximum="100" Value="60"
+                                        IsMoveToPointEnabled="True" ValueChanged="LookSlider_ValueChanged" />
+                                <DockPanel Margin="0,2,0,0">
+                                    <TextBlock Text="See-through" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                    <TextBlock Text="Solid" FontSize="10" HorizontalAlignment="Right"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                </DockPanel>
+                                <TextBlock x:Name="LookNotice" Visibility="Collapsed" TextWrapping="Wrap" FontSize="11"
+                                           Margin="0,10,0,0" Foreground="{DynamicResource AccentMagentaBrush}" />
+                                <TextBlock Text="The window hides while you record, so the glass never shows up in a recording. Ctrl+Shift+0 makes it solid at once."
+                                           TextWrapping="Wrap" FontSize="10" Margin="0,10,0,0" Opacity="0.8"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                    <TextBlock Text="&#x2600;" FontFamily="Segoe UI Emoji" FontSize="13" Margin="0,0,6,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                    <ToggleButton x:Name="ThemeToggle" Style="{StaticResource ThemeToggleStyle}" Click="ThemeToggle_Click" />
+                    <TextBlock Text="&#x1F319;" FontFamily="Segoe UI Emoji" FontSize="13" Margin="6,0,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,20">
+            <StackPanel>
+
+                <!-- 1. What to capture -->
+                <Border Style="{StaticResource SectionCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="What do you want to capture?" Style="{StaticResource SectionTitleStyle}" />
+                        <UniformGrid Columns="3" Rows="1">
+                            <RadioButton x:Name="OptScreen" GroupName="Source" Style="{StaticResource CardToggleStyle}"
+                                         Margin="0,0,6,0" Checked="Source_Checked" Tag="Screen">
+                                <StackPanel>
+                                    <TextBlock Text="&#xE7F4;" Style="{StaticResource GlyphStyle}" />
+                                    <TextBlock Text="Screen" Style="{StaticResource CardLabelStyle}" />
+                                </StackPanel>
+                            </RadioButton>
+                            <!-- Pro-only sources: shown as locked cards that open the CaptureX Pro page. -->
+                            <Button x:Name="ProWindowCard" Style="{StaticResource ProLockedCardStyle}" Margin="6,0,0,0"
+                                    Click="ProCard_Click" ToolTip="Record one app window - in CaptureX Pro">
+                                <StackPanel>
+                                    <TextBlock Text="&#xE8A7;" Style="{StaticResource GlyphStyle}" Opacity="0.6" />
+                                    <TextBlock Text="Specific Window" Style="{StaticResource CardLabelStyle}" Opacity="0.75" />
+                                    <TextBlock Foreground="{DynamicResource AccentMagentaBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,3,0,0"><Run Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" /><Run Text=" PRO" /></TextBlock>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="ProAudioCard" Style="{StaticResource ProLockedCardStyle}" Margin="6,0,0,0"
+                                    Click="ProCard_Click" ToolTip="Record system sound + mic without the screen - in CaptureX Pro">
+                                <StackPanel>
+                                    <TextBlock Text="&#xE767;" Style="{StaticResource GlyphStyle}" Opacity="0.6" />
+                                    <TextBlock Text="Audio Only" Style="{StaticResource CardLabelStyle}" Opacity="0.75" />
+                                    <TextBlock Foreground="{DynamicResource AccentMagentaBrush}" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,3,0,0"><Run Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" /><Run Text=" PRO" /></TextBlock>
+                                </StackPanel>
+                            </Button>
+                        </UniformGrid>
+
+                        <TextBlock Text="Specific Window and Audio Only recording come with CaptureX Pro."
+                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,10,0,0" Opacity="0.8" />
+
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. Audio -->
+                <Border Style="{StaticResource SectionCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Record audio?" Style="{StaticResource SectionTitleStyle}" />
+                        <UniformGrid Columns="2" Rows="1">
+                            <RadioButton x:Name="OptSystemOnly" GroupName="Audio" Style="{StaticResource CardToggleStyle}"
+                                         Margin="0,0,6,0" Checked="Audio_Checked" Tag="SystemOnly">
+                                <StackPanel>
+                                    <TextBlock Text="&#xE767;" Style="{StaticResource GlyphStyle}" />
+                                    <TextBlock Text="Only System Sound" Style="{StaticResource CardLabelStyle}" />
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="OptSystemMic" GroupName="Audio" Style="{StaticResource CardToggleStyle}"
+                                         Margin="6,0,0,0" Checked="Audio_Checked" Tag="SystemPlusMic">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource GlyphStyle}"><Run Text="&#xE720;" /><Run Text=" + " FontFamily="Segoe UI" /><Run Text="&#xE767;" /></TextBlock>
+                                    <TextBlock Text="System Sound + Mic" Style="{StaticResource CardLabelStyle}" />
+                                </StackPanel>
+                            </RadioButton>
+                        </UniformGrid>
+
+                        <StackPanel x:Name="MicPickerPanel" Visibility="Collapsed" Margin="0,16,0,0">
+                            <TextBlock Text="Select microphone input" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <ComboBox x:Name="MicCombo" Margin="0,8,0,0" SelectionChanged="Options_Changed"
+                                      DisplayMemberPath="Name" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 3. Video codec (audio codec is now auto-picked to match: AAC for
+                     MP4/H.264, AAC for all formats - no separate choice needed) -->
+                <Border x:Name="VideoCodecPanel" Style="{StaticResource SectionCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Video codec" Style="{StaticResource SectionTitleStyle}" />
+                        <UniformGrid Columns="3" Rows="1">
+                            <RadioButton x:Name="OptH264" GroupName="VideoCodec" Style="{StaticResource CardToggleStyle}"
+                                         Margin="0,0,6,0" Checked="VideoCodec_Checked" Tag="H264">
+                                <TextBlock Text="H.264 (MP4)" Style="{StaticResource CardLabelStyle}" />
+                            </RadioButton>
+                            <RadioButton x:Name="OptHevc" GroupName="VideoCodec" Style="{StaticResource CardToggleStyle}"
+                                         Margin="6,0,6,0" Checked="VideoCodec_Checked" Tag="HEVC">
+                                <TextBlock Text="HEVC (MKV)" Style="{StaticResource CardLabelStyle}" />
+                            </RadioButton>
+                            <RadioButton x:Name="OptAv1" GroupName="VideoCodec" Style="{StaticResource CardToggleStyle}"
+                                         Margin="6,0,0,0" Checked="VideoCodec_Checked" Tag="AV1">
+                                <TextBlock Text="AV1 (MKV)" Style="{StaticResource CardLabelStyle}" />
+                            </RadioButton>
+                        </UniformGrid>
+                        <TextBlock Text="H.264, HEVC and AV1 use compressed, high-quality real-time profiles. AV1 uses NVIDIA hardware encoding when supported, with a high-quality real-time fallback otherwise."
+                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11"
+                                   TextWrapping="Wrap" Margin="0,10,0,0" Opacity="0.8" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Start button -->
+        <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush2}" BorderThickness="0,1,0,0" Padding="24,16">
+            <Button x:Name="StartButton" Content="Start Recording" Height="50"
+                    Style="{StaticResource StartButtonStyle}" IsEnabled="False" Click="StartButton_Click" />
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,14 @@
+<Application x:Class="CaptureX.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Dark is the default; MainWindow's theme toggle swaps this entry
+                     for CyberpunkLight.xaml at runtime (see ThemeToggle_Click). -->
+                <ResourceDictionary Source="Themes/CyberpunkDark.xaml" />
+                <ResourceDictionary Source="Themes/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
