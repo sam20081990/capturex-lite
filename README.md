@@ -17,8 +17,22 @@ Get the installer, `CaptureX_Lite_Setup.exe`, from the
 The installer isn't code-signed, so Windows may show "Windows protected your PC". Choose
 **More info**, then **Run anyway**.
 
-Requirements: Windows 11 (Windows 10 version 2004 or later works, with plain blur in
-place of acrylic), x64.
+## System requirements
+
+**Minimum** (1080p screen, H.264, 30 fps):
+
+- 64-bit Windows 11, or Windows 10 version 2004 or later (with plain blur in place of acrylic)
+- A 4-core processor (Intel Core i5 8th gen or AMD Ryzen 5 2600, or newer)
+- 8 GB of RAM
+- DirectX 11 graphics
+- 500 MB of disk space, plus about 1 to 2 GB per hour of 1080p video
+
+**Recommended** (1440p or 4K, or HEVC and AV1):
+
+- A 6- to 8-core processor (Intel Core i5 12th gen or AMD Ryzen 5 5600, or newer)
+- 16 GB of RAM
+- An SSD for recordings
+- AV1 encodes fastest on an NVIDIA RTX 40-series card
 
 ## Features
 
